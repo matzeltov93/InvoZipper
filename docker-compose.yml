@@ -1,0 +1,31 @@
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=sqlite:///./invozipper.db
+      - SECRET_KEY=dev-secret-change-in-production
+      - ENCRYPTION_KEY=          # Leave empty to auto-derive from SECRET_KEY
+      - GCS_BUCKET_NAME=         # Leave empty to use local ./data/ folder
+      - LOCAL_DATA_DIR=./data
+      - ALLOWED_ORIGINS=http://localhost:5173,http://localhost:8080
+    volumes:
+      - ./backend:/app            # Live reload backend in dev
+      - ./data:/app/data          # Persist local storage
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
+
+  frontend-dev:
+    image: node:20-slim
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    profiles:
+      - dev   # Only start with: docker-compose --profile dev up

@@ -1,0 +1,55 @@
+# Cloud Build + Cloud Run deployment
+# Usage: gcloud builds submit --config cloudbuild.yaml \
+#           --substitutions _REGION=europe-west3,_SERVICE=invozipper
+
+substitutions:
+  _REGION: europe-west3
+  _SERVICE: invozipper
+  _IMAGE: gcr.io/$PROJECT_ID/${_SERVICE}
+
+steps:
+  # Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - build
+      - '-t'
+      - '${_IMAGE}:$COMMIT_SHA'
+      - '-t'
+      - '${_IMAGE}:latest'
+      - '.'
+    id: Build
+
+  # Push to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', '--all-tags', '${_IMAGE}']
+    id: Push
+    waitFor: ['Build']
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - '${_SERVICE}'
+      - '--image=${_IMAGE}:$COMMIT_SHA'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--memory=1Gi'
+      - '--cpu=1'
+      - '--min-instances=0'
+      - '--max-instances=3'
+      - '--timeout=3600'           # 1h — IMAP scans can take a while
+      - '--set-env-vars=PORT=8080'
+      # Secrets are set via Cloud Run secret manager references, not here.
+      # See SETUP.md for instructions.
+    id: Deploy
+    waitFor: ['Push']
+
+images:
+  - '${_IMAGE}:$COMMIT_SHA'
+  - '${_IMAGE}:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY

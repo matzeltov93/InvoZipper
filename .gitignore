@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# InvoZipper sensitive files
+imap_config.ini
+backend/.env
+*.db
+*.db-shm
+*.db-wal
+.env
+data/
+runs/
+
+# Real bank/card exports & generated reports (never commit real financial data)
+*.csv
+*.xls
+*.xlsx
+
+# Backend built assets
+backend/static/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# Editor
+.vscode/
+.idea/
+*.swp
