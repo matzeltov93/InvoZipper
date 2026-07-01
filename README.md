@@ -1,8 +1,8 @@
 # InvoZipper
 
-Automatischer Beleg-Abruf aus IMAP-Postfächern für Qonto- und AmEx-Buchhaltung.
+Automatischer Beleg-Abruf aus IMAP-Postfächern.
 
-InvoZipper liest deine Bank- und Kreditkarten-Exports (Qonto, AmEx) ein,
+InvoZipper liest deine Bank- und Kreditkarten-Exports (Qonto, AmEx etc.) ein,
 durchsucht deine E-Mail-Postfächer nach den passenden PDF-Rechnungen und
 sammelt sie strukturiert in einem Ordner. Erstellt zusätzlich eine
 Status-Excel für deinen Steuerberater. Spart pro Quartalsabschluss
@@ -10,8 +10,7 @@ mehrere Stunden manuelle Klickarbeit.
 
 ## Features
 
-- **Zwei Quellformate**: Qonto-Exports (.xls/.xlsx/.csv) und American Express
-  Aktivitäten-Exports (.csv) — Format wird automatisch erkannt.
+- **Zwei Quellformate**: Account-Exports (.xls/.xlsx/.csv) — Format wird automatisch erkannt.
 - **Mehrere Postfächer**: Beliebig viele IMAP-Konten parallel.
 - **Folder-Wildcard**: Mit `folders = *` werden alle Ordner durchsucht,
   System-Folder (Trash, Spam, Drafts) automatisch übersprungen.
@@ -22,8 +21,8 @@ mehrere Stunden manuelle Klickarbeit.
   (Stripe, Canva, etc.) gescannt und das PDF nachgeladen.
 - **Pro-Lauf-Ordner**: Jeder Lauf landet in `runs/<Zeitstempel>/` mit
   Belegen + Log + Status-Report — leicht zu archivieren und zu vergleichen.
-- **Vendor-Heuristiken**: Telekom, AmEx, Amazon, West & East, Webgo, Shopify,
-  OpenAI, Canva, Apple, AccountOne, Google, Microsoft, Anthropic, Stripe.
+- **Vendor-Heuristiken**: basirend auf Rechnungsersteller wie z.B. Telekom, AmEx, Amazon, West & East, Webgo, Shopify,
+  OpenAI, Canva, Apple, AccountOne, Google, Microsoft, Anthropic, Stripe und weitere.
 - **Sicher**: IMAP read-only, kein Verändern von Mails.
 
 ## Setup
