@@ -12,9 +12,9 @@ on:
 
 env:
   PROJECT_ID: project-15a3df2f-1576-4aab-b12
-  REGION: europe-west3
+  REGION: europe-west1
   SERVICE: invozipper
-  IMAGE: europe-west3-docker.pkg.dev/project-15a3df2f-1576-4aab-b12/invozipper/app
+  IMAGE: europe-west1-docker.pkg.dev/project-15a3df2f-1576-4aab-b12/invozipper/app
   # Deployer Service Account (authentifiziert via WIF)
   SA_EMAIL: invozipper-deployer@project-15a3df2f-1576-4aab-b12.iam.gserviceaccount.com
   # Runtime Service Account (Identität, unter der der Cloud-Run-Dienst läuft)
@@ -64,7 +64,7 @@ jobs:
 
       # Docker Image bauen und in Artifact Registry pushen
       - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker europe-west3-docker.pkg.dev --quiet
+        run: gcloud auth configure-docker europe-west1-docker.pkg.dev --quiet
 
       - name: Build & Push Docker image
         run: |
