@@ -58,9 +58,10 @@ class Run(Base):
     # Source files (comma-separated filenames)
     source_files = Column(Text, default="")
 
-    # GCS paths (None if GCS not configured, local temp path otherwise)
-    report_path = Column(Text, nullable=True)       # local or GCS path
-    pdfs_prefix = Column(Text, nullable=True)       # folder prefix for PDFs
+    # Storage paths
+    report_path = Column(Text, nullable=True)       # GCS/local path for the Excel report
+    pdfs_prefix = Column(Text, nullable=True)       # GCS prefix (fallback if Drive not configured)
+    drive_folder_url = Column(Text, nullable=True)  # Google Drive folder URL for PDFs
 
     error_message = Column(Text, nullable=True)
 

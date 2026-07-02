@@ -20,6 +20,7 @@ from .invozipper_core import (
     load_transactions, imap_connect, expand_folders,
     search_inbox_for_transaction, write_report,
 )
+from . import drive_service as drive
 
 logger = logging.getLogger("invozipper.runner")
 
@@ -138,24 +139,44 @@ def execute_run(
             report_local = tmpdir / "status_report.xlsx"
             write_report(all_txs, report_local)
 
-            # ── Upload to storage ───────────────────────────────────────────
-            _update_run(run_id, progress_message="Speichere Ergebnisse…")
-            pdf_prefix = st.get_pdfs_prefix(user_id, run_id)
-            for pdf_file in out_dir.iterdir():
-                if pdf_file.is_file():
-                    storage_path = f"{pdf_prefix}/{pdf_file.name}"
-                    st.upload_bytes(storage_path, pdf_file.read_bytes(), "application/pdf")
+            # ── Compute stats ───────────────────────────────────────────────
+            found = sum(1 for t in all_txs if t.saved_files)
+            mail_no_pdf = sum(1 for t in all_txs if t.hits and not t.saved_files)
+            missing = total - found - mail_no_pdf
 
+            # ── Upload PDFs → Google Drive (oder GCS als Fallback) ──────────
+            _update_run(run_id, progress_message="Lade PDFs hoch…")
+            drive_folder_url = None
+            pdf_prefix = None
+
+            pdf_files = [f for f in out_dir.iterdir() if f.is_file()]
+            if pdf_files:
+                if drive.is_configured():
+                    try:
+                        folder_id = drive.create_run_folder(run_id, datetime.utcnow())
+                        for pdf_file in pdf_files:
+                            drive.upload_pdf(folder_id, pdf_file.name, pdf_file.read_bytes())
+                            logger.info("Drive: %s hochgeladen", pdf_file.name)
+                        drive_folder_url = drive.get_folder_url(folder_id)
+                        logger.info("Alle PDFs in Google Drive: %s", drive_folder_url)
+                    except Exception as exc:
+                        logger.error("Google Drive Upload fehlgeschlagen: %s — Fallback auf GCS", exc)
+                        drive_folder_url = None
+
+                if drive_folder_url is None:
+                    # Fallback: GCS / lokaler Speicher
+                    pdf_prefix = st.get_pdfs_prefix(user_id, run_id)
+                    for pdf_file in pdf_files:
+                        storage_path = f"{pdf_prefix}/{pdf_file.name}"
+                        st.upload_bytes(storage_path, pdf_file.read_bytes(), "application/pdf")
+
+            # ── Report → GCS (immer herunterladbar) ─────────────────────────
+            _update_run(run_id, progress_message="Speichere Status-Report…")
             report_storage_path = st.get_storage_path(user_id, run_id, "status_report.xlsx")
             st.upload_file(
                 report_storage_path, str(report_local),
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             )
-
-            # ── Compute stats ───────────────────────────────────────────────
-            found = sum(1 for t in all_txs if t.saved_files)
-            mail_no_pdf = sum(1 for t in all_txs if t.hits and not t.saved_files)
-            missing = total - found - mail_no_pdf
 
             _update_run(
                 run_id,
@@ -168,6 +189,7 @@ def execute_run(
                 total_count=total,
                 report_path=report_storage_path,
                 pdfs_prefix=pdf_prefix,
+                drive_folder_url=drive_folder_url,
                 finished_at=datetime.utcnow(),
                 progress_message=f"Fertig – {found} von {total} Belegen gefunden.",
             )

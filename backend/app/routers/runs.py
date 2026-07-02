@@ -34,6 +34,9 @@ class RunOut(BaseModel):
     total_count: int
     source_files: str
     error_message: Optional[str]
+    report_path: Optional[str]
+    pdfs_prefix: Optional[str]
+    drive_folder_url: Optional[str]
     created_at: datetime
     finished_at: Optional[datetime]
 

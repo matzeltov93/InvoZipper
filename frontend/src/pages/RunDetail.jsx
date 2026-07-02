@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   Download, ArrowLeft, CheckCircle2, XCircle, AlertTriangle,
-  FileText, Folder, RotateCcw, Clock, Loader2
+  FileText, Folder, RotateCcw, Clock, Loader2, ExternalLink
 } from 'lucide-react'
 import Layout from '../components/Layout'
 import ProgressBar from '../components/ProgressBar'
@@ -260,23 +260,45 @@ export default function RunDetail() {
 
             {/* Downloads */}
             <div className="card p-6">
-              <h2 className="font-semibold text-gray-900 mb-4">Ergebnisse herunterladen</h2>
+              <h2 className="font-semibold text-gray-900 mb-4">Ergebnisse</h2>
               <div className="space-y-3">
+                {/* Status-Report Download */}
                 <DownloadButton
                   url={`/api/runs/${id}/download/report`}
                   filename={`status_report_run${id}.xlsx`}
                   icon={<FileText className="w-5 h-5 text-green-700" />}
                   iconBg="bg-green-100"
-                  label="Status-Excel"
+                  label="Status-Excel herunterladen"
                   description="Übersicht aller Transaktionen für den Steuerberater (.xlsx)"
                 />
-                {run.found_count > 0 && (
+
+                {/* Google Drive Link */}
+                {run.found_count > 0 && run.drive_folder_url && (
+                  <a
+                    href={run.drive_folder_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center gap-3 p-4 border border-gray-200 rounded-xl hover:border-navy-500 hover:bg-navy-50 transition-colors group text-left"
+                  >
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-blue-100">
+                      <Folder className="w-5 h-5 text-blue-700" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900 group-hover:text-navy-800">PDF-Rechnungen in Google Drive öffnen</p>
+                      <p className="text-xs text-gray-500">{run.found_count} Belege im Drive-Ordner</p>
+                    </div>
+                    <ExternalLink className="w-4 h-4 text-gray-400 group-hover:text-navy-800" />
+                  </a>
+                )}
+
+                {/* Fallback: ZIP Download (wenn Drive nicht konfiguriert) */}
+                {run.found_count > 0 && !run.drive_folder_url && run.pdfs_prefix && (
                   <DownloadButton
                     url={`/api/runs/${id}/download/pdfs`}
                     filename={`belege_run${id}.zip`}
                     icon={<Folder className="w-5 h-5 text-blue-700" />}
                     iconBg="bg-blue-100"
-                    label="PDF-Rechnungen"
+                    label="PDF-Rechnungen herunterladen"
                     description={`${run.found_count} Belege als ZIP-Archiv (.zip)`}
                   />
                 )}

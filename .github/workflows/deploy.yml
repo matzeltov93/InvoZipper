@@ -1,0 +1,91 @@
+name: Deploy to Cloud Run
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # Auch manuell über GitHub UI auslösbar
+
+env:
+  PROJECT_ID: project-15a3df2f-1576-4aab-b12
+  REGION: europe-west3
+  SERVICE: invozipper
+  IMAGE: europe-west3-docker.pkg.dev/project-15a3df2f-1576-4aab-b12/invozipper/app
+  # Deployer Service Account
+  SA_EMAIL: invozipper-deployer@project-15a3df2f-1576-4aab-b12.iam.gserviceaccount.com
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Workload Identity Federation braucht diese Permissions
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Authentifizierung via Workload Identity Federation (kein JSON-Key nötig!)
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ env.SA_EMAIL }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      # Artifact Registry Repository erstellen (falls noch nicht vorhanden)
+      - name: Create Artifact Registry repository
+        run: |
+          gcloud artifacts repositories create invozipper \
+            --repository-format=docker \
+            --location=${{ env.REGION }} \
+            --description="InvoZipper Docker images" \
+            2>/dev/null || true
+
+      # Cloud Run Runtime-Account Zugriff auf Secrets + Storage geben
+      - name: Grant Cloud Run runtime permissions
+        run: |
+          PROJECT_NUMBER=$(gcloud projects describe ${{ env.PROJECT_ID }} --format='value(projectNumber)')
+          RUNTIME_SA="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
+          gcloud projects add-iam-policy-binding ${{ env.PROJECT_ID }} \
+            --member="serviceAccount:${RUNTIME_SA}" \
+            --role="roles/secretmanager.secretAccessor" --quiet
+          gcloud projects add-iam-policy-binding ${{ env.PROJECT_ID }} \
+            --member="serviceAccount:${RUNTIME_SA}" \
+            --role="roles/storage.objectAdmin" --quiet
+          echo "Runtime SA: ${RUNTIME_SA}"
+
+      # Docker Image bauen und in Artifact Registry pushen
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker europe-west3-docker.pkg.dev --quiet
+
+      - name: Build & Push Docker image
+        run: |
+          docker build \
+            -t ${{ env.IMAGE }}:${{ github.sha }} \
+            -t ${{ env.IMAGE }}:latest \
+            .
+          docker push ${{ env.IMAGE }}:${{ github.sha }}
+          docker push ${{ env.IMAGE }}:latest
+
+      # Auf Cloud Run deployen
+      - name: Deploy to Cloud Run
+        id: deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE }}:${{ github.sha }}
+          flags: >-
+            --allow-unauthenticated
+            --memory=1Gi
+            --cpu=1
+            --min-instances=1
+            --max-instances=3
+            --timeout=3600
+            --set-secrets=SECRET_KEY=invozipper-secret-key:latest,SMTP_HOST=invozipper-smtp-host:latest,SMTP_PORT=invozipper-smtp-port:latest,SMTP_USER=invozipper-smtp-user:latest,SMTP_PASSWORD=invozipper-smtp-password:latest,SMTP_FROM=invozipper-smtp-from:latest,GCS_BUCKET_NAME=invozipper-gcs-bucket:latest,GOOGLE_DRIVE_FOLDER_ID=invozipper-drive-folder-id:latest
+
+      - name: App URL
+        run: echo "✅ App deployed to ${{ steps.deploy.outputs.url }}"
