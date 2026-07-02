@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datenschutz – InvoZipper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #0d0d0d;
+    --gray-900: #1a1a1a;
+    --gray-700: #3d3d3d;
+    --gray-500: #717171;
+    --gray-300: #c4c4c4;
+    --gray-100: #f0ede6;
+    --gray-50: #f8f6f1;
+    --white: #ffffff;
+    --accent: #1a4a3a;
+    --accent-light: #e8f2ee;
+    --accent-mid: #2d7a5f;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --max: 680px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--white);
+    color: var(--black);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.25rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    color: var(--black);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent-mid); font-style: italic; }
+  .nav-back {
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-back:hover { color: var(--black); }
+
+  main {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 9rem 2rem 6rem;
+  }
+  .page-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    margin-bottom: 1.25rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .page-label::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1.5px;
+    background: var(--accent-mid);
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: 2.8rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 3rem;
+    border-bottom: 1.5px solid var(--black);
+    padding-bottom: 2rem;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--black);
+  }
+  p { font-size: 0.95rem; font-weight: 300; color: var(--gray-700); line-height: 1.75; }
+  p + p { margin-top: 0.75rem; }
+  a { color: var(--accent-mid); text-decoration: none; border-bottom: 1px solid var(--accent-light); transition: border-color 0.2s; }
+  a:hover { border-color: var(--accent-mid); }
+  ul { margin: 0.75rem 0 0.75rem 1.25rem; }
+  ul li { font-size: 0.95rem; font-weight: 300; color: var(--gray-700); line-height: 1.75; }
+
+  .section { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--gray-100); }
+
+  .highlight-box {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent-mid);
+    padding: 1rem 1.25rem;
+    border-radius: 0 3px 3px 0;
+    margin: 1.5rem 0;
+  }
+  .highlight-box p { color: var(--accent); }
+
+  footer {
+    border-top: 1px solid var(--gray-100);
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: var(--max);
+    margin: 0 auto;
+  }
+  .footer-logo { font-family: var(--serif); font-size: 1.1rem; color: var(--black); text-decoration: none; border: none; }
+  .footer-logo span { color: var(--accent-mid); font-style: italic; }
+  .footer-links { display: flex; gap: 2rem; list-style: none; }
+  .footer-links a { font-size: 0.8rem; color: var(--gray-500); border: none; }
+  .footer-links a:hover { color: var(--black); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">Invo<span>Zipper</span></a>
+  <a class="nav-back" href="index.html">← Zurück</a>
+</nav>
+
+<main>
+  <div class="page-label">Rechtliches</div>
+  <h1>Datenschutz&shy;erklärung</h1>
+
+  <div class="highlight-box">
+    <p>InvoZipper läuft vollständig lokal auf deinem Computer. Deine Bankdaten, Rechnungen und E-Mails verlassen deinen Rechner nicht. Diese Datenschutzerklärung bezieht sich ausschließlich auf diese Website (Landing Page) und die Warteliste.</p>
+  </div>
+
+  <div class="section">
+    <h2>1. Verantwortlicher</h2>
+    <p>Verantwortlicher im Sinne der DSGVO:</p>
+    <p>
+      Matthias Maurer<br>
+      Taborstr. 1<br>
+      10997 Berlin<br>
+      E-Mail: <a href="mailto:hello@invozipper.com">hello@invozipper.com</a>
+    </p>
+  </div>
+
+  <div class="section">
+    <h2>2. Erhebung und Speicherung personenbezogener Daten</h2>
+    <p>Beim Besuch dieser Website werden durch den Hosting-Anbieter (Netlify) automatisch Informationen in Server-Logfiles gespeichert, die dein Browser übermittelt. Dies sind:</p>
+    <ul>
+      <li>Browsertyp und Browserversion</li>
+      <li>Verwendetes Betriebssystem</li>
+      <li>Referrer URL</li>
+      <li>Hostname des zugreifenden Rechners</li>
+      <li>Uhrzeit der Serveranfrage</li>
+      <li>IP-Adresse (anonymisiert)</li>
+    </ul>
+    <p>Diese Daten sind nicht bestimmten Personen zuordenbar und werden nicht mit anderen Datenquellen zusammengeführt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am störungsfreien Betrieb).</p>
+  </div>
+
+  <div class="section">
+    <h2>3. Warteliste / E-Mail-Eintragung</h2>
+    <p>Wenn du dich in die Warteliste einträgst, speichere ich ausschließlich deine E-Mail-Adresse. Diese wird verwendet, um dich über den Launch von InvoZipper zu informieren.</p>
+    <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO (Einwilligung). Du kannst deine Einwilligung jederzeit widerrufen, indem du mir eine E-Mail an <a href="mailto:hello@invozipper.com">hello@invozipper.com</a> sendest. Deine E-Mail-Adresse wird dann unverzüglich gelöscht.</p>
+    <p>Deine E-Mail-Adresse wird nicht an Dritte weitergegeben und ausschließlich für den genannten Zweck verwendet.</p>
+  </div>
+
+  <div class="section">
+    <h2>4. Hosting</h2>
+    <p>Diese Website wird bei Netlify, Inc. (44 Montgomery Street, Suite 300, San Francisco, CA 94104, USA) gehostet. Netlify ist nach dem EU-US Data Privacy Framework zertifiziert. Weitere Informationen findest du in der <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener">Datenschutzerklärung von Netlify</a>.</p>
+  </div>
+
+  <div class="section">
+    <h2>5. Cookies</h2>
+    <p>Diese Website verwendet keine Tracking-Cookies und keine Analyse-Tools. Es werden keine Cookies gesetzt, die über die technisch notwendige Funktion hinausgehen.</p>
+  </div>
+
+  <div class="section">
+    <h2>6. Deine Rechte</h2>
+    <p>Du hast gegenüber mir folgende Rechte hinsichtlich der dich betreffenden personenbezogenen Daten:</p>
+    <ul>
+      <li>Recht auf Auskunft (Art. 15 DSGVO)</li>
+      <li>Recht auf Berichtigung (Art. 16 DSGVO)</li>
+      <li>Recht auf Löschung (Art. 17 DSGVO)</li>
+      <li>Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
+      <li>Recht auf Datenübertragbarkeit (Art. 20 DSGVO)</li>
+      <li>Recht auf Widerspruch (Art. 21 DSGVO)</li>
+    </ul>
+    <p>Zur Ausübung deiner Rechte wende dich an: <a href="mailto:hello@invozipper.com">hello@invozipper.com</a></p>
+    <p>Du hast außerdem das Recht, dich bei der zuständigen Datenschutzaufsichtsbehörde zu beschweren. Zuständig für Berlin ist die Berliner Beauftragte für Datenschutz und Informationsfreiheit (<a href="https://www.datenschutz-berlin.de" target="_blank" rel="noopener">datenschutz-berlin.de</a>).</p>
+  </div>
+
+  <div class="section">
+    <h2>7. Aktualität dieser Datenschutzerklärung</h2>
+    <p>Diese Datenschutzerklärung ist aktuell gültig und hat den Stand Mai 2026. Durch die Weiterentwicklung der Website oder aufgrund geänderter gesetzlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung anzupassen.</p>
+  </div>
+</main>
+
+<footer>
+  <a class="footer-logo" href="index.html">Invo<span>Zipper</span></a>
+  <ul class="footer-links">
+    <li><a href="datenschutz.html">Datenschutz</a></li>
+    <li><a href="impressum.html">Impressum</a></li>
+  </ul>
+</footer>
+
+</body>
+</html>

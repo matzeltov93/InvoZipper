@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impressum – InvoZipper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #0d0d0d;
+    --gray-900: #1a1a1a;
+    --gray-700: #3d3d3d;
+    --gray-500: #717171;
+    --gray-300: #c4c4c4;
+    --gray-100: #f0ede6;
+    --gray-50: #f8f6f1;
+    --white: #ffffff;
+    --accent: #1a4a3a;
+    --accent-light: #e8f2ee;
+    --accent-mid: #2d7a5f;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --max: 680px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--white);
+    color: var(--black);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.25rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    color: var(--black);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent-mid); font-style: italic; }
+  .nav-back {
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-back:hover { color: var(--black); }
+
+  main {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 9rem 2rem 6rem;
+  }
+  .page-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    margin-bottom: 1.25rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .page-label::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1.5px;
+    background: var(--accent-mid);
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: 2.8rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 3rem;
+    border-bottom: 1.5px solid var(--black);
+    padding-bottom: 2rem;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--black);
+  }
+  p, address {
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--gray-700);
+    line-height: 1.75;
+    font-style: normal;
+  }
+  a { color: var(--accent-mid); text-decoration: none; border-bottom: 1px solid var(--accent-light); transition: border-color 0.2s; }
+  a:hover { border-color: var(--accent-mid); }
+
+  .section { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--gray-100); }
+
+  footer {
+    border-top: 1px solid var(--gray-100);
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: var(--max);
+    margin: 0 auto;
+  }
+  .footer-logo { font-family: var(--serif); font-size: 1.1rem; color: var(--black); text-decoration: none; border: none; }
+  .footer-logo span { color: var(--accent-mid); font-style: italic; }
+  .footer-links { display: flex; gap: 2rem; list-style: none; }
+  .footer-links a { font-size: 0.8rem; color: var(--gray-500); border: none; }
+  .footer-links a:hover { color: var(--black); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">Invo<span>Zipper</span></a>
+  <a class="nav-back" href="index.html">← Zurück</a>
+</nav>
+
+<main>
+  <div class="page-label">Rechtliches</div>
+  <h1>Impressum</h1>
+
+  <h2>Angaben gemäß § 5 TMG</h2>
+  <address>
+    Matthias Maurer<br>
+    Taborstr. 1<br>
+    10997 Berlin<br>
+    Deutschland
+  </address>
+
+  <div class="section">
+    <h2>Kontakt</h2>
+    <p>
+      E-Mail: <a href="mailto:hello@invozipper.com">hello@invozipper.com</a>
+    </p>
+  </div>
+
+  <div class="section">
+    <h2>Umsatzsteuer-ID</h2>
+    <p>Eine Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG liegt nicht vor.</p>
+  </div>
+
+  <div class="section">
+    <h2>Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV</h2>
+    <address>
+      Matthias Maurer<br>
+      Taborstr. 1<br>
+      10997 Berlin
+    </address>
+  </div>
+
+  <div class="section">
+    <h2>Streitschlichtung</h2>
+    <p>Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit: <a href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>. Meine E-Mail-Adresse findest du oben im Impressum.</p>
+    <p style="margin-top: 0.75rem;">Ich bin nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+  </div>
+
+  <div class="section">
+    <h2>Haftung für Inhalte</h2>
+    <p>Als Diensteanbieter bin ich gemäß § 7 Abs. 1 TMG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG bin ich als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen.</p>
+  </div>
+
+  <div class="section">
+    <h2>Haftung für Links</h2>
+    <p>Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte ich keinen Einfluss habe. Deshalb kann ich für diese fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten verantwortlich.</p>
+  </div>
+
+  <div class="section">
+    <h2>Urheberrecht</h2>
+    <p>Die durch den Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.</p>
+  </div>
+</main>
+
+<footer>
+  <a class="footer-logo" href="index.html">Invo<span>Zipper</span></a>
+  <ul class="footer-links">
+    <li><a href="datenschutz.html">Datenschutz</a></li>
+    <li><a href="impressum.html">Impressum</a></li>
+  </ul>
+</footer>
+
+</body>
+</html>

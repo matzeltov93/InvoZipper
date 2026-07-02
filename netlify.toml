@@ -1,0 +1,28 @@
+# Netlify-Konfiguration für die InvoZipper-Landingpage (invozipper.com)
+# Die Website liegt im Unterordner website/. Die eigentliche App (frontend/ + backend/)
+# wird separat zu Google Cloud Run deployt und von Netlify NICHT gebaut.
+
+[build]
+  # Basis-Verzeichnis: Netlify betrachtet nur diesen Ordner als Website-Root.
+  base = "website"
+  # Statische Seite, kein Build-Schritt nötig – einfach die Dateien aus base/ ausliefern.
+  publish = "."
+  # Build überspringen, wenn dieser Push nichts an der Website geändert hat
+  # (verhindert unnötige Deploys bei reinen App-Änderungen in frontend/ oder backend/).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+
+# Saubere URLs: /impressum statt /impressum.html usw.
+[[redirects]]
+  from = "/impressum"
+  to = "/impressum.html"
+  status = 200
+
+[[redirects]]
+  from = "/datenschutz"
+  to = "/datenschutz.html"
+  status = 200
+
+[[redirects]]
+  from = "/danke"
+  to = "/danke.html"
+  status = 200

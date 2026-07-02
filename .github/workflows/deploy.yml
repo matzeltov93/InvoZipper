@@ -3,6 +3,11 @@ name: Deploy to Cloud Run
 on:
   push:
     branches: [main]
+    # Website (Netlify) und Doku lösen KEIN Cloud-Run-Deploy aus
+    paths-ignore:
+      - 'website/**'
+      - 'netlify.toml'
+      - '**.md'
   workflow_dispatch:   # Auch manuell über GitHub UI auslösbar
 
 env:

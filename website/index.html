@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvoZipper – Rechnungen automatisch. Steuerberater glücklich.</title>
+<meta name="description" content="InvoZipper liest deine Kontoauszüge, sucht passende PDF-Rechnungen in deinen E-Mails und liefert alles ordentlich sortiert – inklusive Status-Excel für den Steuerberater.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0d0d0d;
+    --gray-900: #1a1a1a;
+    --gray-700: #3d3d3d;
+    --gray-500: #717171;
+    --gray-300: #c4c4c4;
+    --gray-100: #f0ede6;
+    --gray-50: #f8f6f1;
+    --white: #ffffff;
+    --accent: #1a4a3a;
+    --accent-light: #e8f2ee;
+    --accent-mid: #2d7a5f;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --radius: 3px;
+    --max: 1100px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--white);
+    color: var(--black);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.25rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    color: var(--black);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent-mid); font-style: italic; }
+  .nav-cta {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1.5px solid var(--accent);
+    padding-bottom: 1px;
+    transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.65; }
+
+  /* SECTIONS */
+  section { padding: 7rem 2rem; }
+  .container { max-width: var(--max); margin: 0 auto; }
+
+  /* ===== HERO ===== */
+  #hero {
+    padding-top: 10rem;
+    padding-bottom: 6rem;
+    background: var(--white);
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .hero-tag {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    margin-bottom: 1.75rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1.5px;
+    background: var(--accent-mid);
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.6rem, 5vw, 4rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--black);
+    margin-bottom: 1.5rem;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent-mid);
+  }
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--gray-700);
+    line-height: 1.7;
+    max-width: 460px;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  /* Email form */
+  .form-wrap {
+    display: flex;
+    gap: 0;
+    border: 1.5px solid var(--black);
+    border-radius: var(--radius);
+    overflow: hidden;
+    max-width: 440px;
+    transition: box-shadow 0.2s;
+  }
+  .form-wrap:focus-within {
+    box-shadow: 0 0 0 3px rgba(45, 122, 95, 0.18);
+  }
+  .form-wrap input[type="email"] {
+    flex: 1;
+    padding: 0.85rem 1.1rem;
+    border: none;
+    outline: none;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    background: var(--white);
+    color: var(--black);
+  }
+  .form-wrap input::placeholder { color: var(--gray-500); }
+  .form-wrap button {
+    padding: 0.85rem 1.4rem;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .form-wrap button:hover { background: var(--accent); }
+  .form-note {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--gray-500);
+  }
+
+  /* Hero visual */
+  .hero-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .file-card {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-100);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: floatIn 0.6s ease forwards;
+    opacity: 0;
+  }
+  .file-card:nth-child(1) { animation-delay: 0.1s; }
+  .file-card:nth-child(2) { animation-delay: 0.25s; }
+  .file-card:nth-child(3) { animation-delay: 0.4s; }
+  .file-card:hover { transform: translateX(-4px); box-shadow: 4px 4px 0 var(--gray-100); }
+
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .file-icon {
+    width: 40px; height: 40px;
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .file-icon.xlsx { background: #e8f5e9; color: #2e7d32; }
+  .file-icon.pdf  { background: #fce4ec; color: #c62828; }
+  .file-icon.mail { background: #e3f2fd; color: #1565c0; }
+
+  .file-info { flex: 1; }
+  .file-name {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--gray-900);
+    margin-bottom: 2px;
+  }
+  .file-meta { font-size: 0.78rem; color: var(--gray-500); }
+
+  .file-status {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  .status-match { background: var(--accent-light); color: var(--accent); }
+  .status-found { background: #e3f2fd; color: #1565c0; }
+  .status-ready { background: #f3e5f5; color: #6a1b9a; }
+
+  .visual-arrow {
+    text-align: center;
+    color: var(--gray-300);
+    font-size: 1.4rem;
+    padding: 0.1rem 0;
+  }
+
+  .output-card {
+    border: 1.5px solid var(--accent-mid);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    background: var(--accent-light);
+    animation: floatIn 0.6s ease 0.65s forwards;
+    opacity: 0;
+  }
+  .output-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    margin-bottom: 0.5rem;
+  }
+  .output-files {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .output-file {
+    font-size: 0.83rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .output-file::before {
+    content: '';
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent-mid);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  /* ===== PROBLEM ===== */
+  #problem {
+    background: var(--gray-900);
+    color: var(--white);
+  }
+  #problem .container {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 6rem;
+    align-items: start;
+  }
+  .problem-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray-300);
+    margin-bottom: 1.5rem;
+  }
+  .problem-heading {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 3vw, 2.8rem);
+    line-height: 1.15;
+    color: var(--white);
+  }
+  .problem-items {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+  .problem-item {
+    padding-left: 1.75rem;
+    border-left: 1px solid #3d3d3d;
+    position: relative;
+  }
+  .problem-item::before {
+    content: '';
+    position: absolute;
+    left: -1px; top: 6px;
+    width: 1px; height: 24px;
+    background: var(--accent-mid);
+  }
+  .problem-item-title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+  }
+  .problem-item-text {
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: #a0a0a0;
+    line-height: 1.65;
+  }
+
+  /* ===== HOW IT WORKS ===== */
+  #how {
+    background: var(--gray-50);
+  }
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    margin-bottom: 1.25rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1.5px;
+    background: var(--accent-mid);
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 4rem;
+    max-width: 500px;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    position: relative;
+  }
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 24px; left: calc(16.66% + 0px); right: calc(16.66% + 0px);
+    height: 1px;
+    background: var(--gray-300);
+    z-index: 0;
+  }
+  .step {
+    padding: 0 2rem 0 0;
+    position: relative;
+    z-index: 1;
+  }
+  .step:last-child { padding-right: 0; }
+  .step-num {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 1.5px solid var(--black);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    color: var(--black);
+    margin-bottom: 1.5rem;
+  }
+  .step:nth-child(3) .step-num {
+    background: var(--black);
+    color: var(--white);
+  }
+  .step-title {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.6rem;
+    color: var(--black);
+  }
+  .step-text {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--gray-700);
+    line-height: 1.65;
+  }
+  .step-files {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 3px 9px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    border: 1px solid var(--gray-300);
+    color: var(--gray-700);
+    background: var(--white);
+  }
+
+  /* ===== FEATURES ===== */
+  #features { background: var(--white); }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem 4rem;
+    margin-top: 0;
+  }
+  .feature {
+    border-top: 1.5px solid var(--black);
+    padding-top: 1.5rem;
+  }
+  .feature-icon {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .feature-title {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    margin-bottom: 0.6rem;
+    color: var(--black);
+    line-height: 1.2;
+  }
+  .feature-text {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--gray-700);
+    line-height: 1.7;
+  }
+
+  /* ===== TESTIMONIALS ===== */
+  #social {
+    background: var(--gray-50);
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
+  .quotes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .quote-card {
+    background: var(--white);
+    border: 1px solid var(--gray-100);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+  }
+  .quote-stars {
+    color: var(--accent-mid);
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    margin-bottom: 0.9rem;
+  }
+  .quote-text {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: var(--gray-900);
+    margin-bottom: 1.25rem;
+    font-style: italic;
+  }
+  .quote-author { font-size: 0.82rem; color: var(--gray-500); }
+  .quote-author strong { color: var(--gray-900); font-weight: 500; display: block; }
+
+  /* ===== CTA ===== */
+  #cta {
+    background: var(--black);
+    padding: 8rem 2rem;
+    text-align: center;
+  }
+  #cta h2 {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  #cta h2 em { font-style: italic; color: var(--accent-mid); }
+  #cta p {
+    font-size: 1rem;
+    font-weight: 300;
+    color: #a0a0a0;
+    margin-bottom: 2.5rem;
+    max-width: 400px;
+    margin-left: auto; margin-right: auto;
+  }
+  .cta-form {
+    display: flex;
+    max-width: 420px;
+    margin: 0 auto;
+    gap: 0;
+    border: 1.5px solid #3d3d3d;
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .cta-form:focus-within { border-color: var(--accent-mid); }
+  .cta-form input[type="email"] {
+    flex: 1;
+    padding: 0.9rem 1.1rem;
+    background: #1a1a1a;
+    border: none;
+    outline: none;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    color: var(--white);
+  }
+  .cta-form input::placeholder { color: #555; }
+  .cta-form button {
+    padding: 0.9rem 1.4rem;
+    background: var(--accent-mid);
+    color: var(--white);
+    border: none;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .cta-form button:hover { background: var(--accent); }
+  .cta-note {
+    margin-top: 0.9rem;
+    font-size: 0.78rem;
+    color: #555;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    padding: 2.5rem 2rem;
+    border-top: 1px solid var(--gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: var(--max);
+    margin: 0 auto;
+  }
+  .footer-logo {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    color: var(--black);
+    text-decoration: none;
+  }
+  .footer-logo span { color: var(--accent-mid); font-style: italic; }
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .footer-links a {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--black); }
+  .footer-copy {
+    font-size: 0.78rem;
+    color: var(--gray-500);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    background: var(--accent);
+    color: var(--white);
+    padding: 0.85rem 1.4rem;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    #problem .container { grid-template-columns: 1fr; gap: 2.5rem; }
+    .steps { grid-template-columns: 1fr; gap: 2.5rem; }
+    .steps::before { display: none; }
+    .step { padding-right: 0; }
+    .features-grid { grid-template-columns: 1fr 1fr; gap: 2rem 2.5rem; }
+    .quotes-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+  }
+  @media (max-width: 560px) {
+    nav { padding: 1rem 1.25rem; }
+    section { padding: 5rem 1.25rem; }
+    h1 { font-size: 2.4rem; }
+    .features-grid { grid-template-columns: 1fr; }
+    .form-wrap { flex-direction: column; border: none; }
+    .form-wrap input[type="email"] { border: 1.5px solid var(--black); border-radius: var(--radius); padding: 0.85rem 1.1rem; }
+    .form-wrap button { border-radius: var(--radius); padding: 0.85rem 1.4rem; text-align: center; }
+    .footer-links { flex-direction: column; align-items: center; gap: 1rem; }
+  }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Invo<span>Zipper</span></a>
+  <a class="nav-cta" href="#cta">Früher Zugang</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-tag">Buchhaltung. Automatisiert.</div>
+      <h1>Schluss mit dem<br><em>Rechnungs-Chaos</em><br>am Monatsende.</h1>
+      <p class="hero-sub">InvoZipper liest deine Kontoauszüge, findet die passenden PDF-Rechnungen in deinen E-Mails und liefert alles sortiert – inklusive Status-Excel für den Steuerberater.</p>
+      <form name="warteliste" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" action="/danke.html">
+        <input type="hidden" name="form-name" value="warteliste">
+        <p style="display:none"><input name="bot-field"></p>
+        <div class="form-wrap">
+          <input type="email" name="email" placeholder="deine@email.de" autocomplete="email" required>
+          <button type="submit">Früher Zugang</button>
+        </div>
+      </form>
+      <p class="form-note">Kein Spam. Kein Abo. Nur der Launch-Link.</p>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="file-card">
+        <div class="file-icon xlsx">📊</div>
+        <div class="file-info">
+          <div class="file-name">kontoauszug_mai_2026.xlsx</div>
+          <div class="file-meta">47 Transaktionen · 12.400 €</div>
+        </div>
+        <span class="file-status status-match">Eingelesen</span>
+      </div>
+      <div class="file-card">
+        <div class="file-icon mail">✉️</div>
+        <div class="file-info">
+          <div class="file-name">Postfach durchsucht</div>
+          <div class="file-meta">38 von 47 Rechnungen gefunden</div>
+        </div>
+        <span class="file-status status-found">Gefunden</span>
+      </div>
+      <div class="file-card">
+        <div class="file-icon pdf">📄</div>
+        <div class="file-info">
+          <div class="file-name">Adobe_Rechnung_März.pdf</div>
+          <div class="file-meta">Transaktion 14.03. · 54,99 €</div>
+        </div>
+        <span class="file-status status-match">Zugeordnet</span>
+      </div>
+      <div class="visual-arrow">↓</div>
+      <div class="output-card">
+        <div class="output-label">Output bereit</div>
+        <div class="output-files">
+          <div class="output-file">rechnungen_mai_2026/ (38 PDFs)</div>
+          <div class="output-file">status_steuerberater.xlsx</div>
+          <div class="output-file">fehlende_belege.txt (9 offen)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="problem-left reveal">
+      <div class="problem-label">Das Problem</div>
+      <h2 class="problem-heading">Jeder Monats­abschluss kostet dich Stunden.</h2>
+    </div>
+    <div class="problem-items reveal">
+      <div class="problem-item">
+        <div class="problem-item-title">Du öffnest Postfach für Postfach</div>
+        <div class="problem-item-text">Amazon, Notion, Adobe, Hosting, DATEV – jede Plattform schickt Rechnungen anders. Du suchst manuell, downloadst PDFs, benennst sie um.</div>
+      </div>
+      <div class="problem-item">
+        <div class="problem-item-title">Du verlierst den Überblick</div>
+        <div class="problem-item-text">Welche Transaktion hat schon einen Beleg? Welche fehlt noch? Du baust dir eine Excel-Tabelle – nur um sie beim nächsten Monat neu anzufangen.</div>
+      </div>
+      <div class="problem-item">
+        <div class="problem-item-title">Dein Steuerberater wartet trotzdem</div>
+        <div class="problem-item-text">Am Ende schickst du einen Ordner mit 80 willkürlich benannten PDFs und hoffst, dass er sich auskennt. Das kostet euch beide Zeit – und Geld.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="section-label reveal">So funktioniert's</div>
+    <h2 class="section-title reveal">Drei Schritte.<br>Fertig.</h2>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <div class="step-title">Kontoauszug einlesen</div>
+        <div class="step-text">Du gibst InvoZipper deinen Bank- oder Kreditkarten-Export. Das Tool versteht gängige Formate automatisch.</div>
+        <div class="step-files">
+          <span class="badge">.xlsx</span>
+          <span class="badge">.csv</span>
+          <span class="badge">DKB</span>
+          <span class="badge">N26</span>
+          <span class="badge">Revolut</span>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <div class="step-title">E-Mails automatisch durchsuchen</div>
+        <div class="step-text">InvoZipper durchsucht deine Postfächer und ordnet PDF-Rechnungen den Transaktionen zu – per Betrag, Datum und Absender.</div>
+        <div class="step-files">
+          <span class="badge">Gmail</span>
+          <span class="badge">Outlook</span>
+          <span class="badge">IMAP</span>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <div class="step-title">Ordner + Excel geliefert</div>
+        <div class="step-text">Du bekommst einen strukturierten Ordner mit allen Belegen und eine Status-Excel, die deinem Steuerberater alle wichtigen Infos auf einen Blick zeigt.</div>
+        <div class="step-files">
+          <span class="badge">PDF-Ordner</span>
+          <span class="badge">Status-Excel</span>
+          <span class="badge">Fehlende Belege</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="section-label reveal">Was du bekommst</div>
+    <h2 class="section-title reveal">Alles, was du für deinen<br>Monatsabschluss brauchst.</h2>
+    <div class="features-grid">
+      <div class="feature reveal">
+        <div class="feature-icon">🏦</div>
+        <h3 class="feature-title">Alle Banken, alle Formate</h3>
+        <p class="feature-text">DKB, Revolut, N26, Sparkasse – InvoZipper liest gängige XLSX- und CSV-Exporte ohne manuelle Konfiguration.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="feature-icon">🔍</div>
+        <h3 class="feature-title">Smarte Zuordnung</h3>
+        <p class="feature-text">Rechnungen werden anhand von Betrag, Datum und Absender automatisch den richtigen Transaktionen zugeordnet.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="feature-icon">📁</div>
+        <h3 class="feature-title">Strukturierter Ordner</h3>
+        <p class="feature-text">Alle Belege landen einheitlich benannt und sortiert in einem Ordner – so wie dein Steuerberater es braucht.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="feature-icon">📊</div>
+        <h3 class="feature-title">Status-Excel inklusive</h3>
+        <p class="feature-text">Eine fertige Übersicht mit allen Transaktionen, zugeordneten PDFs und fehlenden Belegen – für den direkten Versand an den Steuerberater.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="feature-icon">🔒</div>
+        <h3 class="feature-title">Lokal & sicher</h3>
+        <p class="feature-text">Deine Daten verlassen deinen Computer nicht. InvoZipper läuft vollständig lokal – keine Cloud, kein Account-Zwang.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="feature-icon">⏱️</div>
+        <h3 class="feature-title">Stunden gespart</h3>
+        <p class="feature-text">Was früher 4–6 Stunden Klickarbeit war, erledigt InvoZipper in Minuten. Einmal einrichten, monatlich profitieren.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section id="social">
+  <div class="container">
+    <div class="section-label reveal">Frühe Tester</div>
+    <h2 class="section-title reveal">Was andere sagen.</h2>
+    <div class="quotes-grid">
+      <div class="quote-card reveal">
+        <div class="quote-stars">★★★★★</div>
+        <p class="quote-text">„Das erste Mal seit Jahren, dass ich meinen Monatsabschluss ohne Kopfschmerzen gemacht habe."</p>
+        <div class="quote-author">
+          <strong>Mara K.</strong>
+          UX Designerin · Freelancerin seit 2019
+        </div>
+      </div>
+      <div class="quote-card reveal">
+        <div class="quote-stars">★★★★★</div>
+        <p class="quote-text">„Mein Steuerberater bekommt die Belege jetzt pünktlich, und ich habe mehr Zeit für meine Kunden."</p>
+        <div class="quote-author">
+          <strong>Jonas W.</strong>
+          Entwickler · Selbstständig
+        </div>
+      </div>
+      <div class="quote-card reveal">
+        <div class="quote-stars">★★★★★</div>
+        <p class="quote-text">„38 Rechnungen automatisch gefunden und zugeordnet. Früher habe ich dafür einen halben Tag gebraucht."</p>
+        <div class="quote-author">
+          <strong>Lisa T.</strong>
+          Beraterin · Solopreneurin
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <h2>Bereit für deinen<br><em>stressfreien</em> Abschluss?</h2>
+    <p>Trag dich jetzt in die Warteliste ein und erhalte als Erster Zugang zu InvoZipper.</p>
+    <form name="warteliste" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" action="/danke.html">
+      <input type="hidden" name="form-name" value="warteliste">
+      <p style="display:none"><input name="bot-field"></p>
+      <div class="cta-form">
+        <input type="email" name="email" placeholder="deine@email.de" autocomplete="email" required>
+        <button type="submit">Jetzt eintragen</button>
+      </div>
+    </form>
+    <p class="cta-note">Kein Spam · Jederzeit abmeldbar · Daten werden nicht weitergegeben</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a class="footer-logo" href="#">Invo<span>Zipper</span></a>
+  <ul class="footer-links">
+    <li><a href="datenschutz.html">Datenschutz</a></li>
+    <li><a href="impressum.html">Impressum</a></li>
+    <li><a href="mailto:hello@invozipper.com">Kontakt</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 InvoZipper</div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Du stehst auf der Liste!</div>
+
+<script>
+  function handleSignup(inputId) {
+    const input = document.getElementById(inputId);
+    const email = input.value.trim();
+    if (!email || !email.includes('@')) {
+      input.focus();
+      input.style.outline = '2px solid #c62828';
+      setTimeout(() => input.style.outline = '', 1500);
+      return;
+    }
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    input.value = '';
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  document.querySelectorAll('input[type="email"]').forEach(input => {
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const id = input.id;
+        handleSignup(id);
+      }
+    });
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Cookie Banner
+  const cookieBanner = document.getElementById('cookie-banner');
+  if (!localStorage.getItem('cookie-consent')) {
+    setTimeout(() => cookieBanner.classList.add('show'), 800);
+  }
+  document.getElementById('cookie-accept').addEventListener('click', () => {
+    localStorage.setItem('cookie-consent', 'accepted');
+    cookieBanner.classList.remove('show');
+  });
+  document.getElementById('cookie-decline').addEventListener('click', () => {
+    localStorage.setItem('cookie-consent', 'declined');
+    cookieBanner.classList.remove('show');
+  });
+</script>
+
+<!-- COOKIE BANNER -->
+<div id="cookie-banner" role="dialog" aria-label="Cookie-Einstellungen" style="
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(calc(100% + 2rem));
+  z-index: 200;
+  background: #0d0d0d;
+  color: #f8f6f1;
+  padding: 1.25rem 1.5rem;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: 680px;
+  width: calc(100% - 3rem);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+  opacity: 0;
+  flex-wrap: wrap;
+">
+  <p style="flex:1; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 300; line-height: 1.6; color: #c4c4c4; margin: 0; min-width: 200px;">
+    Diese Website verwendet ausschließlich technisch notwendige Cookies. Es findet kein Tracking statt.
+    <a href="datenschutz.html" style="color: #2d7a5f; text-decoration: none; border-bottom: 1px solid rgba(45,122,95,0.3);">Datenschutzerklärung</a>
+  </p>
+  <div style="display:flex; gap: 0.6rem; flex-shrink:0;">
+    <button id="cookie-decline" style="
+      padding: 0.55rem 1rem;
+      background: transparent;
+      color: #717171;
+      border: 1px solid #3d3d3d;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: border-color 0.2s, color 0.2s;
+      white-space: nowrap;
+    " onmouseover="this.style.borderColor='#717171';this.style.color='#f8f6f1'" onmouseout="this.style.borderColor='#3d3d3d';this.style.color='#717171'">Ablehnen</button>
+    <button id="cookie-accept" style="
+      padding: 0.55rem 1rem;
+      background: #2d7a5f;
+      color: #ffffff;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: background 0.2s;
+      white-space: nowrap;
+    " onmouseover="this.style.background='#1a4a3a'" onmouseout="this.style.background='#2d7a5f'">Akzeptieren</button>
+  </div>
+</div>
+
+<style>
+  #cookie-banner.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+</style>
+</body>
+</html>

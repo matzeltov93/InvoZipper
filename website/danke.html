@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Du stehst auf der Liste – InvoZipper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #0d0d0d;
+    --gray-100: #f0ede6;
+    --gray-50: #f8f6f1;
+    --gray-500: #717171;
+    --white: #ffffff;
+    --accent: #1a4a3a;
+    --accent-light: #e8f2ee;
+    --accent-mid: #2d7a5f;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+  body {
+    font-family: var(--sans);
+    background: var(--white);
+    color: var(--black);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  nav {
+    padding: 1.25rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    color: var(--black);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--accent-mid); font-style: italic; }
+
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+  .inner { max-width: 520px; }
+
+  .check {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 2rem;
+    font-size: 1.75rem;
+  }
+  .label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.25rem;
+  }
+  h1 em { font-style: italic; color: var(--accent-mid); }
+  p {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--gray-500);
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+  .back-link {
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--black);
+    text-decoration: none;
+    border-bottom: 1.5px solid var(--black);
+    padding-bottom: 1px;
+    transition: opacity 0.2s;
+  }
+  .back-link:hover { opacity: 0.5; }
+
+  footer {
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--gray-500);
+    border-top: 1px solid var(--gray-100);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">Invo<span>Zipper</span></a>
+</nav>
+
+<main>
+  <div class="inner">
+    <div class="check">✓</div>
+    <div class="label">Warteliste</div>
+    <h1>Du stehst auf<br>der <em>Liste.</em></h1>
+    <p>Danke! Ich melde mich, sobald InvoZipper bereit ist. Du bekommst als Erster Bescheid — versprochen.</p>
+    <a class="back-link" href="index.html">Zurück zur Startseite</a>
+  </div>
+</main>
+
+<footer>
+  © 2026 InvoZipper · <a href="impressum.html" style="color:inherit">Impressum</a> · <a href="datenschutz.html" style="color:inherit">Datenschutz</a>
+</footer>
+
+</body>
+</html>
