@@ -293,13 +293,31 @@ def _detect_source(df: pd.DataFrame) -> str:
 
 
 def _parse_amex_amount(value) -> float | None:
+    """Robust für deutsches ('42,93', '1.234,56') und englisches Zahlenformat
+    ('42.98', '1,234.56', '1.0'): das letzte Trennzeichen ist das Dezimal-,
+    das andere das Tausendertrennzeichen. Frühere Annahme ('.'=Tausender) hat
+    Punkt-Dezimalwerte zerstört ('58.31' -> 5831, '1.0' -> 10)."""
     if value is None or (isinstance(value, float) and pd.isna(value)):
         return None
-    s = str(value).strip().replace(".", "").replace(",", ".")
+    if isinstance(value, (int, float)):
+        return float(value)
+    s = str(value).strip().replace("€", "").replace(" ", "").replace(" ", "")
+    if not s:
+        return None
+    neg = s.startswith("-")
+    s = s.lstrip("+-")
+    last_dot, last_comma = s.rfind("."), s.rfind(",")
+    if last_dot == -1 and last_comma == -1:
+        num = s
+    elif last_comma > last_dot:
+        num = s.replace(".", "").replace(",", ".")
+    else:
+        num = s.replace(",", "")
     try:
-        return float(s)
+        val = float(num)
     except ValueError:
         return None
+    return -val if neg else val
 
 
 def _clean_amex_merchant(description: str) -> str:

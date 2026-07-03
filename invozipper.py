@@ -356,17 +356,37 @@ def _detect_source(df: pd.DataFrame) -> str:
 
 
 def _parse_amex_amount(value) -> float | None:
-    """AmEx-Beträge stehen als '42,93' oder '-231,71' (String) in der CSV.
+    """AmEx-Beträge kommen je nach Export in deutschem ('42,93', '1.234,56')
+    oder englischem Format ('42.98', '1,234.56', '1.0'). Beides robust parsen:
+    das *letzte* Trennzeichen ist das Dezimaltrennzeichen, das andere Tausender.
 
-    Pandas erkennt das Komma nicht automatisch, also manuell parsen.
+    Frühere Annahme (immer '.'=Tausender) hat Punkt-Dezimalwerte zerstört —
+    '58.31' wurde zu 5831, '1.0' zu 10.
     """
     if value is None or (isinstance(value, float) and pd.isna(value)):
         return None
-    s = str(value).strip().replace(".", "").replace(",", ".")
+    # Zahlen direkt aus Excel (float/int) unverändert übernehmen
+    if isinstance(value, (int, float)):
+        return float(value)
+    s = str(value).strip().replace("€", "").replace(" ", "").replace(" ", "")
+    if not s:
+        return None
+    neg = s.startswith("-")
+    s = s.lstrip("+-")
+    last_dot, last_comma = s.rfind("."), s.rfind(",")
+    if last_dot == -1 and last_comma == -1:
+        num = s
+    elif last_comma > last_dot:
+        # Komma ist Dezimaltrennzeichen (deutsch): Punkte = Tausender
+        num = s.replace(".", "").replace(",", ".")
+    else:
+        # Punkt ist Dezimaltrennzeichen (englisch): Kommas = Tausender
+        num = s.replace(",", "")
     try:
-        return float(s)
+        val = float(num)
     except ValueError:
         return None
+    return -val if neg else val
 
 
 def _clean_amex_merchant(description: str) -> str:
